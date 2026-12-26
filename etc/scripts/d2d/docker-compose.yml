@@ -1,0 +1,33 @@
+name: d2d
+x-description: "Helper stack for D2D mapping with ScanCode.io"
+
+services:
+  db:
+    image: docker.io/library/postgres:17.12
+    container_name: scancodeio-run-db
+    profiles:
+      - db
+    environment:
+      POSTGRES_USER: scancodeio
+      POSTGRES_PASSWORD: scancodeio
+      POSTGRES_DB: scancodeio
+      POSTGRES_INITDB_ARGS: "--encoding=UTF-8 --lc-collate=en_US.UTF-8 --lc-ctype=en_US.UTF-8"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    volumes:
+      - scancodeio_pgdata:/var/lib/postgresql/data
+    ports:
+      - "${DB_PORT:-5432}:5432"
+
+  scancodeio:
+    image: ghcr.io/aboutcode-org/scancode.io:latest
+    network_mode: host
+    environment:
+      SCANCODEIO_NO_AUTO_DB: "1"
+    volumes:
+      - "${WORKDIR_HOST:-./d2d}:/code"
+volumes:
+  scancodeio_pgdata:

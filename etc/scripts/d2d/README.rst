@@ -12,26 +12,26 @@ Usage
 
 .. code-block:: bash
 
-   ./map-deploy-to-develop.sh <from-path> <to-path> <output-file> [options] <spin-db> [db-port]
+   ./map-deploy-to-develop.sh <from-path> <to-path> <output-file> [--options "<options>"] [--spin-db] [--port <db-port>]
 
 Arguments
 ---------
 
-+-----------------+-------------------------------------------------------------+
-| Argument        | Description                                                 |
-+=================+=============================================================+
-| ``from-path``   | Path to the base deployment/scan file                       |
-+-----------------+-------------------------------------------------------------+
-| ``to-path``     | Path to the target deployment/scan file                     |
-+-----------------+-------------------------------------------------------------+
-| ``options``     | D2D pipeline parameters (can be empty ``""``)               |
-+-----------------+-------------------------------------------------------------+
-| ``output-file`` | File where ScanCode.io output will be written               |
-+-----------------+-------------------------------------------------------------+
-| ``spin-db``     | ``true`` = spin temp DB container, ``false`` = skip         |
-+-----------------+-------------------------------------------------------------+
-| ``db-port``     | Port to bind Postgres (default: ``5432``)                   |
-+-----------------+-------------------------------------------------------------+
++-------------------+-------------------------------------------------------------+
+| Argument          | Description                                                 |
++===================+=============================================================+
+| ``--from-path``   | Path to the base deployment/scan file                       |
++-------------------+-------------------------------------------------------------+
+| ``--to-path``     | Path to the target deployment/scan file                     |
++-------------------+-------------------------------------------------------------+
+| ``--options``     | D2D pipeline parameters (can be empty ``""``)               |
++-------------------+-------------------------------------------------------------+
+| ``--output-file`` | File where ScanCode.io output will be written               |
++-------------------+-------------------------------------------------------------+
+| ``--spin-db``     | ``true`` = spin temp DB container, ``false`` = skip         |
++-------------------+-------------------------------------------------------------+
+| ``--port``        | Port to bind Postgres (default: ``5432``)                   |
++-------------------+-------------------------------------------------------------+
 
 
 Example
@@ -53,7 +53,7 @@ Script Actions
 --------------
 
 1. Validates required arguments
-2. Starts PostgreSQL in Docker (if ``spin-db=true``)
+2. Starts PostgreSQL in Docker (if ``--spin-db`` is provided)
 3. Creates a temporary working directory: ``./d2d``
 4. Copies input files into working directory
 5. Runs ScanCode.io mapping step:
@@ -72,6 +72,7 @@ Dependencies
 
 * Bash
 * Docker
+* Docker Compose
 * Local filesystem permissions for creating ``./d2d`` and writing output
 
 
