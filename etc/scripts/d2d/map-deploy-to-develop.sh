@@ -56,27 +56,34 @@ echo "DB_PORT: $DB_PORT"
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 COMPOSE_FILE="$SCRIPT_DIR/docker-compose.yml"
 DB_STARTED=false
-WORKDIR="d2d"
+WORKDIR=""
 
 cleanup() {
-  if [ -d "$WORKDIR" ]; then
+  if [ -n "$WORKDIR" ] && [ -d "$WORKDIR" ]; then
     rm -rf "$WORKDIR"
     echo "Temporary directory cleaned up"
   fi
   if [ "$DB_STARTED" = true ]; then
     echo "Stopping DB container..."
-    docker compose -f "$COMPOSE_FILE" --profile db down >/dev/null 2>&1 || true
-    echo "DB container removed"
+    if docker compose -f "$COMPOSE_FILE" --profile db down; then
+      echo "DB container removed"
+    else
+      echo "Warning: failed to stop DB container" >&2
+    fi
   fi
 }
 trap cleanup EXIT
 
 if [ "$SPIN_DB" = true ]; then
   echo "Starting Postgres container on port $DB_PORT..."
-  docker compose -f "$COMPOSE_FILE" --profile db up -d --wait db
+  # Mark started before `up --wait` so cleanup runs even if the healthcheck times out
   DB_STARTED=true
+  docker compose -f "$COMPOSE_FILE" --profile db up -d --wait db
   echo "DB container started"
 fi
+
+WORKDIR="$(mktemp -d)"
+chmod 755 "$WORKDIR"
 
 # Separate subfolders avoid overwriting if both files share the same basename
 mkdir -p "$WORKDIR/from" "$WORKDIR/to"
@@ -88,7 +95,7 @@ TO_FILENAME=$(basename "$TO_PATH")
 
 echo "Running ScanCode.io mapping..."
 
-WORKDIR_HOST="$(pwd)/$WORKDIR" docker compose -f "$COMPOSE_FILE" run --rm -T \
+WORKDIR_HOST="$WORKDIR" docker compose -f "$COMPOSE_FILE" run --rm -T \
   scancodeio \
   run map_deploy_to_develop:"$D2D_OPTIONS" \
   "/code/from/${FROM_FILENAME}:from,/code/to/${TO_FILENAME}:to" \

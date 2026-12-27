@@ -4,7 +4,6 @@ x-description: "Helper stack for D2D mapping with ScanCode.io"
 services:
   db:
     image: docker.io/library/postgres:17.12
-    container_name: scancodeio-run-db
     profiles:
       - db
     environment:
@@ -27,7 +26,9 @@ services:
     network_mode: host
     environment:
       SCANCODEIO_NO_AUTO_DB: "1"
+      SCANCODEIO_DB_PORT: "${DB_PORT:-5432}"
     volumes:
       - "${WORKDIR_HOST:-./d2d}:/code"
+
 volumes:
   scancodeio_pgdata:
